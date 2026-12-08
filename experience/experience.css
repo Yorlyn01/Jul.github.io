@@ -17,9 +17,6 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #49
 .primary:hover:enabled{background:#116736}
 button:disabled{color:#506674;background:#eef3f4;border-color:#d4e0e1;cursor:default}
 .status{min-height:1.6em;font-size:.88rem;color:var(--muted);margin:10px 0}
-.privacy{font-size:.85rem;color:var(--muted);padding-top:6px}
-.privacy summary{cursor:pointer;width:fit-content;text-decoration:underline;text-underline-offset:3px}
-.privacy p{margin:6px 0 0}
 .paper{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:0;padding:18px;box-shadow:0 12px 30px rgba(33,68,126,.07)}
 .paper-top{display:flex;align-items:center;justify-content:space-between;font-size:.84rem;font-weight:650;color:var(--muted);margin-bottom:12px}
 .sheet{aspect-ratio:1.42;background:linear-gradient(90deg,#c595a6 1px,transparent 1px) 0 0/25% 100%,linear-gradient(#c595a6 1px,transparent 1px) 0 0/100% 20%,#fff5f8;border-right:1px solid #c595a6;border-bottom:1px solid #c595a6;margin:8px}
@@ -32,6 +29,8 @@ figcaption{font-size:.84rem;color:var(--muted);margin-top:12px}
 .workspace iframe{width:100%;height:clamp(650px,83vh,1100px);border:1px solid var(--line);border-radius:8px;background:#fff}
 .records{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto}
 .records h2{font-size:1.08rem}
+.admin-page{width:min(900px,calc(100% - 40px));margin:36px auto}
+.admin-page h1{font-size:1.75rem}
 table{width:100%;border-collapse:collapse;font-size:.88rem}
 th,td{padding:8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
 @media(max-width:650px){.entry{width:calc(100% - 40px);grid-template-columns:1fr;gap:24px}.paper{max-width:440px}.sheet{aspect-ratio:1.7}.workspace{width:calc(100% - 16px)}}

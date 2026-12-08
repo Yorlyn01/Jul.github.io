@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://experience-api.yorlyn.com; base-uri 'none'; form-action 'none'">
+  <title>报价体验管理 · 约印助手</title>
+  <link rel="stylesheet" href="../experience.css">
+  <script defer src="./admin.js"></script>
+</head>
+<body data-api="">
+  <header class="topbar">
+    <div class="bar">
+      <a href="../" aria-label="返回报价体验"><img src="../app-mark.svg" width="34" height="34" alt="约印助手"></a>
+      <a class="home" href="../">返回报价体验</a>
+    </div>
+  </header>
+  <main class="admin-page">
+    <h1>微信登录与体验记录</h1>
+    <p id="admin-status" class="status" role="status">正在检查管理员权限…</p>
+    <a id="sign-in" href="../?next=admin" hidden>微信扫码登录</a>
+    <section id="records" class="records" hidden aria-label="最近 100 条体验记录">
+      <table>
+        <thead><tr><th scope="col">时间</th><th scope="col">体验编号</th><th scope="col">操作</th></tr></thead>
+        <tbody id="records-body"></tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

@@ -13,7 +13,7 @@
 <body data-api="">
   <header class="topbar">
     <div class="bar">
-      <a href="../" aria-label="YORLYN 官网"><img src="./yorlyn.png" width="52" height="52" alt="YORLYN"></a>
+      <a href="../" aria-label="YORLYN 官网"><img src="./app-mark.svg" width="34" height="34" alt="约印助手"></a>
       <a class="home" href="../">返回官网 <span aria-hidden="true">↗</span></a>
     </div>
   </header>
@@ -25,10 +25,6 @@
         <p class="intro">微信扫码登录后，输入尺寸、材料和数量，就能查看印刷报价、成本明细和排版方案。</p>
         <button id="wechat-login" class="primary" type="button" disabled>微信扫码登录</button>
         <p id="status" class="status" role="status">微信扫码登录暂未开放。</p>
-        <details class="privacy">
-          <summary>登录和使用记录</summary>
-          <p>体验后台记录体验编号、登录时间和进入报价的时间。报价参数在当前体验页面中计算。</p>
-        </details>
       </div>
       <figure class="paper" aria-label="纸卡排版示意">
         <div class="paper-top"><span>纸卡排版</span><span>90 × 50 mm</span></div>
@@ -38,16 +34,11 @@
     </section>
     <section id="workspace" class="workspace" hidden aria-labelledby="workspace-title">
       <div class="workspace-head">
-        <div><h1 id="workspace-title">报价体验</h1><p id="experience-id"></p></div>
-        <button id="admin" type="button" hidden>使用记录</button>
+        <div><h1 id="workspace-title">报价体验</h1></div>
         <button id="logout" type="button">退出登录</button>
       </div>
       <p id="workspace-status" class="status" role="status"></p>
       <iframe id="calculator" title="报价计算与排版" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
-      <section id="records" class="records" hidden aria-labelledby="records-title">
-        <h2 id="records-title">微信登录与体验记录</h2>
-        <table><thead><tr><th scope="col">时间</th><th scope="col">体验编号</th><th scope="col">操作</th></tr></thead><tbody id="records-body"></tbody></table>
-      </section>
     </section>
   </main>
 </body>
