@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; frame-src 'self' https://experience-api.yorlyn.com; connect-src 'self' https://experience-api.yorlyn.com; base-uri 'none'; form-action 'none'">
+  <title>免费体验报价 · 约印助手</title>
+  <meta name="description" content="使用微信扫码登录，免费体验约印助手的印刷报价和排版预览。">
+  <link rel="stylesheet" href="./experience.css">
+  <script defer src="./experience.js"></script>
+</head>
+<body data-api="">
+  <header class="topbar">
+    <div class="bar">
+      <a href="../" aria-label="YORLYN 官网"><img src="./yorlyn.png" width="52" height="52" alt="YORLYN"></a>
+      <a class="home" href="../">返回官网 <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main>
+    <section id="sign-in" class="entry" aria-labelledby="experience-title">
+      <div>
+        <p class="product">约印助手</p>
+        <h1 id="experience-title">免费体验报价</h1>
+        <p class="intro">微信扫码登录后，输入尺寸、材料和数量，就能查看印刷报价、成本明细和排版方案。</p>
+        <button id="wechat-login" class="primary" type="button" disabled>微信扫码登录</button>
+        <p id="status" class="status" role="status">微信扫码登录暂未开放。</p>
+        <details class="privacy">
+          <summary>登录和使用记录</summary>
+          <p>体验后台记录体验编号、登录时间和进入报价的时间。报价参数在当前体验页面中计算。</p>
+        </details>
+      </div>
+      <figure class="paper" aria-label="纸卡排版示意">
+        <div class="paper-top"><span>纸卡排版</span><span>90 × 50 mm</span></div>
+        <div class="sheet" aria-hidden="true"></div>
+        <figcaption>示意 · 示例印刷尺寸</figcaption>
+      </figure>
+    </section>
+    <section id="workspace" class="workspace" hidden aria-labelledby="workspace-title">
+      <div class="workspace-head">
+        <div><h1 id="workspace-title">报价体验</h1><p id="experience-id"></p></div>
+        <button id="admin" type="button" hidden>使用记录</button>
+        <button id="logout" type="button">退出登录</button>
+      </div>
+      <p id="workspace-status" class="status" role="status"></p>
+      <iframe id="calculator" title="报价计算与排版" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+      <section id="records" class="records" hidden aria-labelledby="records-title">
+        <h2 id="records-title">微信登录与体验记录</h2>
+        <table><thead><tr><th scope="col">时间</th><th scope="col">体验编号</th><th scope="col">操作</th></tr></thead><tbody id="records-body"></tbody></table>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
