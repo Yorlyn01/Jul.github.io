@@ -19,16 +19,18 @@ async function request(path, options = {}) {
   const token = storage.getItem(tokenKey);
   if (token) headers.Authorization = 'Bearer ' + token;
   if (options.body) headers['Content-Type'] = 'application/json';
+  if (options.bytes) headers['Content-Type'] = 'application/octet-stream';
   const response = await fetch(endpoint + path, {
     method: options.method || 'GET',
     headers,
-    body: options.body ? JSON.stringify(options.body) : undefined,
+    body: options.bytes || (options.body ? JSON.stringify(options.body) : undefined),
     cache: 'no-store',
     credentials: 'omit',
-    signal: AbortSignal.timeout(15000)
+    signal: options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(18000)]) : AbortSignal.timeout(18000)
   });
   if (!response.ok) {
-    const error = new Error('体验服务请求失败');
+    const info = await response.json().catch(() => ({}));
+    const error = new Error(info.message || '体验服务请求失败');
     error.status = response.status;
     throw error;
   }
@@ -36,6 +38,7 @@ async function request(path, options = {}) {
 }
 
 function showLogin(message, available = true) {
+  window.experienceImposition?.disable();
   view.workspace.hidden = true;
   view.calculator.removeAttribute('src');
   view['sign-in'].hidden = false;
@@ -53,6 +56,7 @@ async function showWorkspace() {
   }
   view['sign-in'].hidden = true;
   view.workspace.hidden = false;
+  if (session.imposition) window.experienceImposition?.enable();
   view['workspace-status'].textContent = '正在打开报价体验…';
   const {path} = await request('/quote', {method: 'POST'});
   if (!/^\/view\/[A-Za-z0-9_-]{43}$/.test(path)) throw new Error('报价入口无效');

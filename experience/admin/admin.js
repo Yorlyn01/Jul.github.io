@@ -12,6 +12,7 @@ const eventName = {
   sign_in: '扫码登录成功',
   sign_in_failed: '扫码登录未完成',
   open_quote: '进入报价体验',
+  start_imposition: '提交 Excel 多款拼版',
   sign_out: '退出登录'
 };
 

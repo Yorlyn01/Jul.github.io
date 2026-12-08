@@ -7,8 +7,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; frame-src 'self' https://experience-api.yorlyn.com; connect-src 'self' https://experience-api.yorlyn.com; base-uri 'none'; form-action 'none'">
   <title>免费体验报价 · 约印助手</title>
   <meta name="description" content="使用微信扫码登录，免费体验约印助手的印刷报价和排版预览。">
-  <link rel="stylesheet" href="./experience.css">
-  <script defer src="./experience.js"></script>
+  <link rel="stylesheet" href="./experience.css?v=20261208-excel">
+  <script defer src="./experience.js?v=20261208-excel"></script>
+  <script defer src="./imposition.js"></script>
 </head>
 <body data-api="">
   <header class="topbar">
@@ -35,10 +36,53 @@
     <section id="workspace" class="workspace" hidden aria-labelledby="workspace-title">
       <div class="workspace-head">
         <div><h1 id="workspace-title">报价体验</h1></div>
+        <button id="imposition-toggle" type="button" aria-controls="imposition-panel" aria-expanded="false" hidden>Excel 多款拼版</button>
         <button id="logout" type="button">退出登录</button>
       </div>
       <p id="workspace-status" class="status" role="status"></p>
       <iframe id="calculator" title="报价计算与排版" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+      <section id="imposition-panel" class="imposition" aria-labelledby="imposition-title" hidden>
+        <div class="imposition-input">
+          <h2 id="imposition-title">Excel 多款拼版</h2>
+          <p class="imposition-help">适用于同规格单面纸卡，同款不跨版。每次最多 12 款，Excel 文件须小于或等于 512 KB。</p>
+          <div class="imposition-actions">
+            <button id="imposition-example" type="button">载入样例</button>
+            <button id="imposition-template" type="button">下载样例 Excel</button>
+          </div>
+          <label for="imposition-file">导入 Excel（.xlsx）</label>
+          <input id="imposition-file" type="file" accept=".xlsx">
+          <p class="imposition-help">表格需包含数量，以及货号或条码。使用固定枚数时，每一款都需填写。</p>
+          <form id="imposition-form">
+            <label for="imposition-capacity">每版最多可拼枚数</label>
+            <div class="imposition-actions">
+              <input id="imposition-capacity" type="number" min="1" max="120" step="1" value="12" required>
+              <button type="submit" class="primary" id="imposition-run" disabled>生成拼版方案</button>
+            </div>
+          </form>
+          <p id="imposition-status" class="status" role="status"></p>
+          <div class="imposition-table" id="imposition-input-table" hidden>
+            <table>
+              <caption>导入明细</caption>
+              <thead><tr><th>货号</th><th>条码</th><th>需求数量</th><th>固定枚数</th></tr></thead>
+              <tbody id="imposition-rows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="imposition-preview">
+          <h2>拼版结果</h2>
+          <p id="imposition-empty" class="imposition-help">载入样例或导入 Excel，确认每版枚数后生成方案。</p>
+          <div id="imposition-result" hidden>
+            <div class="imposition-actions">
+              <label for="imposition-plan">方案</label>
+              <select id="imposition-plan"></select>
+              <button id="imposition-download" type="button">下载结果 Excel</button>
+            </div>
+            <p id="imposition-metrics"></p>
+            <p class="imposition-help">净印张数按拼版结果计算，生产加放与工序损耗另计。</p>
+            <div id="imposition-plates"></div>
+          </div>
+        </div>
+      </section>
     </section>
   </main>
 </body>
