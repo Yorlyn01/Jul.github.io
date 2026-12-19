@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>约印助手 · 加载报价</title>
+</head><body>
+<script>
+(() => {
+  'use strict';
+  if (parent === window || window.origin !== 'null') return;
+  const origin = location.origin;
+  if (origin !== 'https://yorlyn.com' && !/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) return;
+  const {port1, port2} = new MessageChannel();
+  port1.onmessage = async event => {
+    port1.onmessage = null;
+    try {
+      const bytes = event.data;
+      if (!(bytes instanceof ArrayBuffer)) throw Error();
+      // Accept only the exact reviewed calculator. No bearer token enters this frame.
+      const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+      const expected = '13db3b441fc0ec39b139fe4eb13276ede49a4138b28e9ea82460c124acd0cd22';
+      if (Array.from(hash, b => b.toString(16).padStart(2,'0')).join('') !== expected) throw Error();
+      const html = new TextDecoder('utf-8', {fatal:true}).decode(bytes);
+      document.open();
+      document.write(html);
+      document.close();
+      port1.postMessage(document.getElementById('prod-type') && typeof window.calc === 'function' ? 'ready' : 'failed');
+    } catch (_) { port1.postMessage('failed'); }
+    finally { port1.close(); }
+  };
+  parent.postMessage('yorlyn-quote-frame',origin,[port2]);
+})();
+</script>
+</body></html>

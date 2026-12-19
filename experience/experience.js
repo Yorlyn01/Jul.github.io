@@ -47,6 +47,36 @@ function showLogin(message, available = true) {
   view.status.textContent = message;
 }
 
+async function showCalculator(path) {
+  // Fetch as data through the authenticated API. Navigation stays on the official site.
+  const {gzip} = await request('/view', {method:'POST',body:{ticket:path.slice('/view/'.length)}});
+  const packed = Uint8Array.from(atob(gzip), c => c.charCodeAt(0));
+  const decoded = new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const bytes = await new Response(decoded).arrayBuffer();
+  const frame = view.calculator;
+  return new Promise((resolve,reject) => {
+    let channel;
+    function finish(ok) {
+      clearTimeout(timer);
+      window.removeEventListener('message',receive);
+      channel?.close();
+      if (ok) resolve();
+      else reject(new Error('报价加载未完成'));
+    }
+    function receive(event) {
+      if (event.source !== frame.contentWindow || event.origin !== 'null' ||
+          event.data !== 'yorlyn-quote-frame' || !event.ports[0]) return;
+      window.removeEventListener('message', receive);
+      channel = event.ports[0];
+      channel.onmessage = response => finish(response.data === 'ready');
+      channel.postMessage(bytes,[bytes]);
+    }
+    const timer = setTimeout(() => finish(false),20000);
+    window.addEventListener('message',receive);
+    frame.src = './quote-frame.html?v=20261219-frame';
+  });
+}
+
 async function showWorkspace() {
   const session = await request('/session');
   const returnToAdmin = storage.getItem(adminReturnKey) === '1';
@@ -61,8 +91,12 @@ async function showWorkspace() {
   view['workspace-status'].textContent = '正在打开报价体验…';
   const {path} = await request('/quote', {method: 'POST'});
   if (!/^\/view\/[A-Za-z0-9_-]{43}$/.test(path)) throw new Error('报价入口无效');
-  view.calculator.src = endpoint + path;
-  view['workspace-status'].textContent = '使用示例价格试算';
+  try {
+    await showCalculator(path);
+    if (!view.workspace.hidden) view['workspace-status'].textContent = '使用示例价格试算';
+  } catch (_) {
+    if (!view.workspace.hidden) view['workspace-status'].textContent = '报价加载未完成，请在原标签页刷新后重试。';
+  }
 }
 
 view['wechat-login'].addEventListener('click', async () => {
