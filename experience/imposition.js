@@ -6,7 +6,7 @@ window.experienceImposition = (() => {
     .map(name => [name, document.getElementById('imposition-' + name)]));
   const integer = new Intl.NumberFormat('zh-CN');
   const colNames = ['货号','条码','需求','本版枚数','产量','超印'];
-  let session, rows = [], plans = [], jobId;
+  let session, rows = [], plans = [], jobId, downloads, expireDownloads;
 
   function appendRow(target, values, tag = 'td') {
     const row = target.insertRow();
@@ -27,6 +27,10 @@ window.experienceImposition = (() => {
     setPlans([]);
   }
   function setPlans(data) {
+    if (!data.length) {
+      clearTimeout(expireDownloads);
+      downloads = null;
+    }
     plans = data;
     fields.plan.replaceChildren(...plans.map(plan => new Option(plan.name, plan.id)));
     fields.result.hidden = !plans.length;
@@ -134,6 +138,13 @@ window.experienceImposition = (() => {
       const begin = Date.now();
       const data = await fetchData('jobs', {method:'POST', body:{rows,capacity:fields.capacity.valueAsNumber}});
       jobId = data.id;
+      if (data.status === 'completed') {
+        setPlans(data.plans);
+        downloads = {files:data.files, until:Date.now() + data.ttl};
+        expireDownloads = setTimeout(() => { downloads = null; }, data.ttl);
+        fields.status.textContent = `已生成 ${plans.length} 个方案。`;
+        return;
+      }
       while (Date.now() - begin < 65000) {
         const result = await fetchData('jobs/' + jobId);
         if (result.status === 'failed') throw new Error(result.message);
@@ -152,6 +163,15 @@ window.experienceImposition = (() => {
   fields.plan.addEventListener('change', renderPlan);
   fields.download.addEventListener('click', () => void perform(async fetchData => {
     const plan = fields.plan.value;
+    if (downloads) {
+      const current = downloads;
+      await request('/session', {signal:session.signal});
+      if (current !== downloads || Date.now() >= current.until || !current.files[plan]) {
+        throw new Error('拼版任务已失效，请重新计算。');
+      }
+      download(current.files[plan], '约印助手-拼版方案-' + plan + '.xlsx');
+      return;
+    }
     const data = await fetchData('jobs/' + jobId + '/excel/' + plan);
     download(data.file, '约印助手-拼版方案-' + plan + '.xlsx');
   }));

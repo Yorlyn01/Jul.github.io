@@ -20,13 +20,14 @@ async function request(path, options = {}) {
   if (token) headers.Authorization = 'Bearer ' + token;
   if (options.body) headers['Content-Type'] = 'application/json';
   if (options.bytes) headers['Content-Type'] = 'application/octet-stream';
+  const limit = AbortSignal.timeout(path === '/imposition/jobs' ? 60000 : 22000);
   const response = await fetch(endpoint + path, {
     method: options.method || 'GET',
     headers,
     body: options.bytes || (options.body ? JSON.stringify(options.body) : undefined),
     cache: 'no-store',
     credentials: 'omit',
-    signal: options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(18000)]) : AbortSignal.timeout(18000)
+    signal: options.signal ? AbortSignal.any([options.signal, limit]) : limit
   });
   if (!response.ok) {
     const info = await response.json().catch(() => ({}));
@@ -50,7 +51,7 @@ async function showWorkspace() {
   const session = await request('/session');
   const returnToAdmin = storage.getItem(adminReturnKey) === '1';
   storage.removeItem(adminReturnKey);
-  if (returnToAdmin && session.admin) {
+  if (returnToAdmin) {
     location.replace('./admin/');
     return;
   }
@@ -60,7 +61,7 @@ async function showWorkspace() {
   view['workspace-status'].textContent = '正在打开报价体验…';
   const {path} = await request('/quote', {method: 'POST'});
   if (!/^\/view\/[A-Za-z0-9_-]{43}$/.test(path)) throw new Error('报价入口无效');
-  view.calculator.src = new URL(path, new URL(endpoint, location.origin)).href;
+  view.calculator.src = endpoint + path;
   view['workspace-status'].textContent = '使用示例价格试算';
 }
 
@@ -71,7 +72,10 @@ view['wechat-login'].addEventListener('click', async () => {
     const challenge = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
     const {url} = await request('/start', {method: 'POST', body: {challenge}});
     const target = new URL(url);
-    if (target.origin !== 'https://open.weixin.qq.com' || target.pathname !== '/connect/qrconnect') throw new Error('登录地址无效');
+    if (target.origin !== 'https://open.weixin.qq.com' || target.pathname !== '/connect/qrconnect' ||
+        target.searchParams.get('redirect_uri') !== new URL('/experience/', location.origin).href ||
+        target.searchParams.get('scope') !== 'snsapi_login' ||
+        (location.origin === 'https://yorlyn.com' && target.searchParams.get('appid') !== 'wx8bae35e859d94f83')) throw new Error('登录地址无效');
     storage.setItem(challengeKey, verifier);
     location.assign(target.href);
   } catch (_) {
@@ -102,9 +106,10 @@ async function initialize() {
     storage.removeItem(challengeKey);
   }
   if (!endpoint) return;
+  view.status.textContent = '正在连接微信登录服务…';
   try {
     const {ready} = await request('/status');
-    if (!ready) return;
+    if (!ready) return showLogin('微信扫码登录暂未开放。', false);
     if (callback) {
       if (!verifier) return showLogin('请从当前页面重新发起微信扫码。');
       const {token} = await request('/finish', {method: 'POST', body: {code: params.get('code'), state: params.get('state'), verifier}});

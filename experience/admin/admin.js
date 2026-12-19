@@ -42,6 +42,19 @@ async function showRecords() {
     }
     if (response.status === 403) {
       status.textContent = '当前账号没有查看记录的权限。';
+      // Only the current user's reference is shown, and only on the admin page.
+      const profile = await fetch(endpoint + '/session', {
+        headers:{Authorization:'Bearer ' + token}, credentials:'omit', cache:'no-store',
+        signal:AbortSignal.timeout(10000)
+      });
+      if (profile.ok) {
+        const {userId} = await profile.json();
+        if (/^YQ-[A-F0-9]{20}$/.test(userId)) {
+          const ownId = document.createElement('p');
+          ownId.textContent = '当前体验编号 ' + userId;
+          status.after(ownId);
+        }
+      }
       return;
     }
     if (!response.ok) throw new Error('无法读取记录');
