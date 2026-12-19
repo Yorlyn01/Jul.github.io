@@ -21,13 +21,16 @@ button:disabled{color:#506674;background:#eef3f4;border-color:#d4e0e1;cursor:def
 .paper-top{display:flex;align-items:center;justify-content:space-between;font-size:.84rem;font-weight:650;color:var(--muted);margin-bottom:12px}
 .sheet{aspect-ratio:1.42;background:linear-gradient(90deg,#c595a6 1px,transparent 1px) 0 0/25% 100%,linear-gradient(#c595a6 1px,transparent 1px) 0 0/100% 20%,#fff5f8;border-right:1px solid #c595a6;border-bottom:1px solid #c595a6;margin:8px}
 figcaption{font-size:.84rem;color:var(--muted);margin-top:12px}
-.workspace{width:min(1480px,calc(100% - 32px));margin:16px auto}
-.workspace-head{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
-.workspace-head>div{margin-right:auto}
-.workspace-head h1{font-size:1.42rem;margin:0}
-.workspace-head p{margin:2px 0;color:var(--muted);font-size:.84rem}
-.workspace iframe{width:100%;height:clamp(650px,83vh,1100px);border:1px solid var(--line);border-radius:8px;background:#fff}
-.imposition{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px;margin-top:14px}
+.workspace iframe{display:block;width:100%;height:100vh;height:100dvh;border:0;background:#fff}
+#workspace-status:empty{display:none}
+#workspace-status{margin:0;padding:12px 16px}
+#workspace-actions,.imposition{width:min(1480px,calc(100% - 32px));margin:14px auto}
+#workspace-actions{display:flex;align-items:center;gap:12px;font-size:.9rem}
+#workspace-actions a{margin-left:auto;text-decoration:none}
+#workspace-actions a:hover{text-decoration:underline}
+#workspace-actions button{padding:5px 10px}
+#imposition-back{color:var(--blue);font-weight:600}
+.imposition{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px}
 .imposition-input,.imposition-preview{min-width:0;border:1px solid var(--line);border-radius:8px;background:#fff;padding:18px}
 .imposition h2{font-size:1.12rem;margin:0 0 10px}
 .imposition h3{font-size:.94rem;margin:18px 0 6px}
@@ -47,4 +50,4 @@ figcaption{font-size:.84rem;color:var(--muted);margin-top:12px}
 .admin-page h1{font-size:1.75rem}
 table{width:100%;border-collapse:collapse;font-size:.88rem}
 th,td{padding:8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
-@media(max-width:650px){.entry{width:calc(100% - 40px);grid-template-columns:1fr;gap:24px}.paper{max-width:440px}.sheet{aspect-ratio:1.7}.workspace{width:calc(100% - 16px)}}
+@media(max-width:650px){.entry{width:calc(100% - 40px);grid-template-columns:1fr;gap:24px}.paper{max-width:440px}.sheet{aspect-ratio:1.7}#workspace-actions,.imposition{width:calc(100% - 16px)}}

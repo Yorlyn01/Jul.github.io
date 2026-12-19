@@ -12,10 +12,73 @@
   const origin = location.origin;
   if (origin !== 'https://yorlyn.com' && !/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) return;
   const {port1, port2} = new MessageChannel();
+  function action(label, message) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', () => port1.postMessage(message));
+    return button;
+  }
+
+  function installWorkspace(imposition) {
+    const nav = document.createElement('nav');
+    nav.id = 'experience-nav';
+    nav.setAttribute('aria-label', '体验操作');
+    nav.append(action('返回官网', 'home'), action('退出登录', 'logout'));
+    document.querySelector('.topbar').append(nav);
+
+    // Keep the native menu and its layout validation. Upload and desktop actions stay blocked.
+    // A sandbox cannot open the OS file picker. Use the existing DXF Blob download path.
+    if (window.showSaveFilePicker) window.showSaveFilePicker = undefined;
+    const die = document.getElementById('layout-die-download');
+    die.querySelector('#layout-die-download-button').classList.remove('imposition-action-file');
+    if (imposition) {
+      const excel = action('Excel 排版', 'open-excel');
+      excel.id = 'experience-excel';
+      excel.className = 'lp-dxf-btn';
+      excel.title = 'Excel 多款拼版';
+      die.after(excel);
+    }
+    // On small screens the preview is a separate panel, including for products without a layout badge.
+    const preview = document.createElement('button');
+    preview.type = 'button';
+    preview.id = 'experience-preview';
+    preview.className = 'btn primary';
+    preview.textContent = '排版展示';
+    preview.addEventListener('click', () => window.openMobilePanel('layout'));
+    document.querySelector('.quote-main-actions').prepend(preview);
+    const style = document.createElement('style');
+    style.textContent = `
+      #experience-nav{display:flex;align-items:center;gap:2px;margin-left:auto;flex:none;white-space:nowrap}
+      #experience-nav button{font:inherit;font-size:12px;padding:5px 9px;min-height:28px;border:0;border-radius:5px;background:transparent;color:var(--color-text-secondary);cursor:pointer}
+      #experience-nav button:hover,#experience-nav button:focus-visible{background:#2563eb12;color:var(--color-text-info)}
+      #layout-side-panel #layout-die-download-button{border-color:#f59e0b73!important;color:#b45309!important;background:#f59e0b1f!important}
+      #layout-side-panel #layout-die-download-button:hover{background:#f59e0b33!important}
+      #layout-side-panel #experience-excel{border-color:#3b82f66b!important;color:#2563eb!important;background:#3b82f61c!important}
+      #layout-side-panel #experience-excel:hover{background:#3b82f62e!important}
+      #experience-preview{display:none!important}
+      #lp-cad-svg.album-mode ~ .lp-cad-footer-controls .lp-dxf-row{display:flex!important;grid-column:1/-1}
+      #lp-cad-svg.album-mode ~ .lp-cad-footer-controls .lp-dxf-row > :not(#experience-excel){display:none!important}
+      @media(max-width:1100px){
+        #experience-nav{order:8}
+        #experience-preview{display:inline-flex!important;align-items:center;justify-content:center}
+        #layout-side-panel .lp-cad-footer-controls{gap:4px}
+        #layout-side-panel .lp-cad-footer-controls .lp-dxf-row .lp-dxf-btn{min-height:34px;font-size:12px;padding:5px 9px}
+        #layout-side-panel .lp-cad-footer-controls .lp-dxf-row{display:flex!important;grid-column:1/-1;grid-row:2}
+        #layout-side-panel #custom-layout-size-slot{grid-row:1}
+      }
+      @media(max-width:600px){
+        .topbar .tab[data-tab]{min-width:0!important;flex:1 1 auto!important;padding:6px!important}
+        #experience-nav button{font-size:11px;padding:4px}
+      }
+    `;
+    document.head.append(style);
+  }
+
   port1.onmessage = async event => {
     port1.onmessage = null;
     try {
-      const bytes = event.data;
+      const {bytes, imposition} = event.data;
       if (!(bytes instanceof ArrayBuffer)) throw Error();
       // Accept only the exact reviewed calculator. No bearer token enters this frame.
       const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
@@ -25,9 +88,13 @@
       document.open();
       document.write(html);
       document.close();
-      port1.postMessage(document.getElementById('prod-type') && typeof window.calc === 'function' ? 'ready' : 'failed');
-    } catch (_) { port1.postMessage('failed'); }
-    finally { port1.close(); }
+      if (!document.getElementById('prod-type') || typeof window.calc !== 'function') throw Error();
+      installWorkspace(imposition);
+      port1.postMessage('ready');
+    } catch (_) {
+      port1.postMessage('failed');
+      port1.close();
+    }
   };
   parent.postMessage('yorlyn-quote-frame',origin,[port2]);
 })();

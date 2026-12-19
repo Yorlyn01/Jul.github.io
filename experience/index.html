@@ -7,9 +7,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; frame-src 'self'; connect-src 'self' https://print-quotation-d1fqx09rc83a289c-1318083889.ap-shanghai.app.tcloudbase.com; base-uri 'none'; form-action 'none'">
   <title>免费体验报价 · 约印助手</title>
   <meta name="description" content="使用微信扫码登录，免费体验约印助手的印刷报价和排版预览。">
-  <link rel="stylesheet" href="./experience.css?v=20261219-login">
-  <script defer src="./experience.js?v=41bf08c4"></script>
-  <script defer src="./imposition.js?v=20261219-login"></script>
+  <link rel="stylesheet" href="./experience.css?v=20261220-layout1">
+  <script defer src="./experience.js?v=20261220-layout1"></script>
+  <script defer src="./imposition.js?v=20261220-layout1"></script>
 </head>
 <body data-api="https://print-quotation-d1fqx09rc83a289c-1318083889.ap-shanghai.app.tcloudbase.com/yorlyn-experience">
   <header class="topbar">
@@ -33,14 +33,14 @@
         <figcaption>示意 · 示例印刷尺寸</figcaption>
       </figure>
     </section>
-    <section id="workspace" class="workspace" hidden aria-labelledby="workspace-title">
-      <div class="workspace-head">
-        <div><h1 id="workspace-title">报价体验</h1></div>
-        <button id="imposition-toggle" type="button" aria-controls="imposition-panel" aria-expanded="false" hidden>Excel 多款拼版</button>
+    <section id="workspace" class="workspace" hidden aria-label="报价体验">
+      <nav id="workspace-actions" aria-label="体验操作" hidden>
+        <button id="imposition-back" type="button" hidden>返回报价</button>
+        <a href="../">返回官网</a>
         <button id="logout" type="button">退出登录</button>
-      </div>
+      </nav>
       <p id="workspace-status" class="status" role="status"></p>
-      <iframe id="calculator" title="报价计算与排版" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+      <iframe id="calculator" title="报价计算与排版" sandbox="allow-scripts allow-downloads" referrerpolicy="no-referrer"></iframe>
       <section id="imposition-panel" class="imposition" aria-labelledby="imposition-title" hidden>
         <div class="imposition-input">
           <h2 id="imposition-title">Excel 多款拼版</h2>

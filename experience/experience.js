@@ -1,9 +1,11 @@
 'use strict';
 
 const view = Object.fromEntries(
-  ['sign-in', 'wechat-login', 'status', 'workspace', 'workspace-status', 'calculator', 'logout']
+  ['sign-in', 'wechat-login', 'status', 'workspace', 'workspace-actions', 'workspace-status', 'calculator', 'logout']
     .map(id => [id, document.getElementById(id)])
 );
+const guestHeader = document.querySelector('header.topbar');
+let calculatorPort;
 const endpoint = document.body.dataset.api.replace(/\/$/, '');
 const storage = sessionStorage;
 const tokenKey = 'yorlyn-experience-session';
@@ -40,14 +42,27 @@ async function request(path, options = {}) {
 
 function showLogin(message, available = true) {
   window.experienceImposition?.disable();
+  calculatorPort?.close();
+  calculatorPort = null;
   view.workspace.hidden = true;
+  guestHeader.hidden = false;
   view.calculator.removeAttribute('src');
   view['sign-in'].hidden = false;
   view['wechat-login'].disabled = !available;
   view.status.textContent = message;
 }
 
-async function showCalculator(path) {
+// Only fixed UI actions are accepted on the channel of the verified calculator.
+function onCalculatorAction(event) {
+  if (view.workspace.hidden || view.calculator.hidden || view.logout.disabled) return;
+  switch (event.data) {
+    case 'open-excel': window.experienceImposition?.open(); break;
+    case 'home': location.assign('/'); break;
+    case 'logout': view.logout.click(); break;
+  }
+}
+
+async function showCalculator(path, imposition) {
   // Fetch as data through the authenticated API. Navigation stays on the official site.
   const {gzip} = await request('/view', {method:'POST',body:{ticket:path.slice('/view/'.length)}});
   const packed = Uint8Array.from(atob(gzip), c => c.charCodeAt(0));
@@ -59,9 +74,14 @@ async function showCalculator(path) {
     function finish(ok) {
       clearTimeout(timer);
       window.removeEventListener('message',receive);
-      channel?.close();
-      if (ok) resolve();
-      else reject(new Error('报价加载未完成'));
+      if (ok) {
+        calculatorPort = channel;
+        channel.onmessage = onCalculatorAction;
+        resolve();
+      } else {
+        channel?.close();
+        reject(new Error('报价加载未完成'));
+      }
     }
     function receive(event) {
       if (event.source !== frame.contentWindow || event.origin !== 'null' ||
@@ -69,11 +89,11 @@ async function showCalculator(path) {
       window.removeEventListener('message', receive);
       channel = event.ports[0];
       channel.onmessage = response => finish(response.data === 'ready');
-      channel.postMessage(bytes,[bytes]);
+      channel.postMessage({bytes, imposition: Boolean(imposition)}, [bytes]);
     }
     const timer = setTimeout(() => finish(false),20000);
     window.addEventListener('message',receive);
-    frame.src = './quote-frame.html?v=20261219-frame';
+    frame.src = './quote-frame.html?v=20261220-layout1';
   });
 }
 
@@ -85,6 +105,7 @@ async function showWorkspace() {
     location.replace('./admin/');
     return;
   }
+  guestHeader.hidden = true;
   view['sign-in'].hidden = true;
   view.workspace.hidden = false;
   if (session.imposition) window.experienceImposition?.enable();
@@ -92,10 +113,12 @@ async function showWorkspace() {
   const {path} = await request('/quote', {method: 'POST'});
   if (!/^\/view\/[A-Za-z0-9_-]{43}$/.test(path)) throw new Error('报价入口无效');
   try {
-    await showCalculator(path);
-    if (!view.workspace.hidden) view['workspace-status'].textContent = '使用示例价格试算';
+    await showCalculator(path, session.imposition);
+    view['workspace-status'].textContent = '';
   } catch (_) {
-    if (!view.workspace.hidden) view['workspace-status'].textContent = '报价加载未完成，请在原标签页刷新后重试。';
+    view.calculator.hidden = true;
+    view['workspace-actions'].hidden = false;
+    view['workspace-status'].textContent = '报价加载未完成，请在原标签页刷新后重试。';
   }
 }
 

@@ -1,7 +1,7 @@
 'use strict';
 
 window.experienceImposition = (() => {
-  const fields = Object.fromEntries(['toggle','panel','example','template','file','form','capacity','run',
+  const fields = Object.fromEntries(['back','panel','example','template','file','form','capacity','run',
     'status','input-table','rows','empty','result','plan','download','metrics','plates']
     .map(name => [name, document.getElementById('imposition-' + name)]));
   const integer = new Intl.NumberFormat('zh-CN');
@@ -66,9 +66,9 @@ window.experienceImposition = (() => {
   function showPanel(open) {
     fields.panel.hidden = !open;
     view.calculator.hidden = open;
-    view['workspace-status'].hidden = open;
-    fields.toggle.setAttribute('aria-expanded', String(open));
-    fields.toggle.textContent = open ? '返回报价' : 'Excel 多款拼版';
+    view['workspace-actions'].hidden = !open;
+    fields.back.hidden = !open;
+    if (session) (open ? fields.back : view.calculator).focus();
   }
   async function perform(fn) {
     if (!session) return;
@@ -96,7 +96,7 @@ window.experienceImposition = (() => {
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
-  fields.toggle.addEventListener('click', () => showPanel(fields.panel.hidden));
+  fields.back.addEventListener('click', () => showPanel(false));
   fields.example.addEventListener('click', () => void perform(async fetchData => {
     fields.status.textContent = '正在载入样例…';
     setRows((await fetchData('sample')).rows);
@@ -178,7 +178,9 @@ window.experienceImposition = (() => {
   return {
     enable() {
       session ||= new AbortController();
-      fields.toggle.hidden = false;
+    },
+    open() {
+      if (session) showPanel(true);
     },
     disable() {
       session?.abort();
@@ -189,7 +191,6 @@ window.experienceImposition = (() => {
       fields.capacity.value = '12';
       fields.file.value = '';
       fields.status.textContent = '';
-      fields.toggle.hidden = true;
       showPanel(false);
     }
   };
